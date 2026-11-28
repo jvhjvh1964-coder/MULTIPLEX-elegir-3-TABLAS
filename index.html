@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MULTIPLEX elegir-3 TABLAS | Educa Play Pro</title>
+<style>
+:root{
+  --navy:#101b3d;--blue:#1769e0;--cyan:#22c7e8;--green:#16a765;
+  --red:#e84c5b;--yellow:#ffc83d;--ink:#182342;--muted:#687493;
+  --panel:#fff;--bg:#edf3ff;
+}
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+
+    background-image:
+      linear-gradient(rgba(0,30,80,.25),rgba(0,30,80,.25)),
+      url("./acuario.jpg");
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:18px;
+}
+
+.app{width:min(900px,100%);background:rgba(255,255,255,.96);border:1px solid #dce5f5;
+ border-radius:28px;box-shadow:0 22px 65px #183b7020;overflow:hidden}
+header{background:linear-gradient(120deg,#122451,#1769d7 65%,#21b6d7);color:#fff;
+ padding:24px 28px;position:relative;overflow:hidden}
+header:after{content:"× ÷ +";position:absolute;right:22px;top:8px;font-size:65px;font-weight:900;
+ opacity:.12;transform:rotate(-12deg);letter-spacing:8px}
+.brand{font-size:12px;font-weight:800;letter-spacing:2px;opacity:.85}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.05;margin:8px 0 5px;font-weight:950}
+.subtitle{opacity:.9;font-size:14px}
+
+main{
+    padding:clamp(18px,4vw,34px);
+
+    background-image:
+      linear-gradient(rgba(220,245,255,.65),rgba(220,245,255,.65)),
+      url("./acuario.jpg");
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+
+.screen{display:none}.screen.active{display:block}
+.intro{text-align:center;padding:10px 0 20px}
+.hero-icon{font-size:68px;filter:drop-shadow(0 8px 8px #174d9a22)}
+.intro h2{font-size:26px;margin:8px 0}.intro p{color:var(--muted);margin:0 auto 22px;max-width:560px}
+.table-pills{display:flex;justify-content:center;gap:10px;margin:18px 0 26px}
+.pill{width:56px;height:56px;border-radius:17px;display:grid;place-items:center;color:#fff;
+ font-size:25px;font-weight:900;box-shadow:0 6px 14px #102b501c}
+
+.pill:nth-child(1){background:#1769e0}
+.pill:nth-child(2){background:#16a765}
+.pill:nth-child(3){background:#9255d8}
+.pill:nth-child(4){background:#f58220}
+.pill:nth-child(5){background:#e53945}
+.pill:nth-child(6){background:#101b3d}
+
+button{font:inherit;border:0;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.05);transform:translateY(-2px)}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(110deg,#1769e0,#18a8d2);color:#fff;padding:15px 28px;
+ border-radius:15px;font-size:17px;font-weight:850;box-shadow:0 8px 20px #1769e044}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat{background:#f2f6ff;border:1px solid #e2eafb;border-radius:16px;padding:12px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+.stat strong{display:block;font-size:25px;font-weight:950;margin-top:2px;font-variant-numeric:tabular-nums}
+.timer strong{color:var(--blue)}.timer.warning strong{color:var(--red);animation:pulse .7s infinite alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
+.progress-wrap{height:9px;background:#e8eef9;border-radius:20px;overflow:hidden;margin:0 0 25px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#19b779,#22c7e8);border-radius:20px;transition:width .3s}
+
+
+/* CONTENEDOR DE PREGUNTA Y ALTERNATIVAS CON IMAGEN DE FONDO */
+.question-card{
+ position:relative;
+ overflow:hidden;
+
+ /* IMAGEN DE FONDO CON CAPA SUAVE PARA FACILITAR LA LECTURA */
+ background-image:
+  linear-gradient(
+   rgba(255,255,255,.30),
+   rgba(255,255,255,.30)
+  ),
+  url("./bienvenida-multiplex.png");
+
+ background-size:cover;
+ background-position:center;
+ background-repeat:no-repeat;
+
+ border:2px solid #22c7e8;
+ border-radius:22px;
+ padding:25px 18px;
+ text-align:center;
+
+ box-shadow:
+  0 0 12px #22c7e866,
+  0 0 22px #1769e044;
+}
+
+/* BARRIDO AZUL LED DE IDA Y VUELTA */
+.question-card.barrido::after{
+ content:"";
+ position:absolute;
+ top:-30%;
+ bottom:-30%;
+ left:-50%;
+ width:42%;
+
+ pointer-events:none;
+ z-index:10;
+
+ /* DESTELLO AZUL LED */
+ background:linear-gradient(
+  90deg,
+  transparent 0%,
+  rgba(23,105,224,.18) 15%,
+  rgba(34,199,232,.65) 35%,
+  rgba(255,255,255,.85) 50%,
+  rgba(34,199,232,.65) 65%,
+  rgba(23,105,224,.18) 85%,
+  transparent 100%
+ );
+
+ box-shadow:
+  0 0 12px rgba(34,199,232,.45),
+  0 0 24px rgba(23,105,224,.35);
+
+ transform:skewX(-22deg);
+
+ animation:barridoPregunta 0.8s ease-in-out forwards;
+}
+
+/* RECORRIDO DE IDA Y VUELTA */
+@keyframes barridoPregunta{
+
+ /* INICIO */
+ 0%{
+  left:-50%;
+  opacity:0;
+ }
+
+ /* ENCENDIDO DEL LED */
+ 12%{
+  opacity:.85;
+ }
+
+ /* IDA: IZQUIERDA A DERECHA */
+ 45%{
+  left:115%;
+  opacity:.95;
+ }
+
+ /* CAMBIO DE DIRECCIÓN */
+ 55%{
+  left:115%;
+  opacity:.85;
+ }
+
+ /* REGRESO: DERECHA A IZQUIERDA */
+ 100%{
+  left:-50%;
+  opacity:0;
+ }
+
+}
+
+.q-label{color:var(--muted);font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.question{font-size:clamp(43px,9vw,70px);font-weight:1000;letter-spacing:-2px;margin:8px 0 4px;color:#132b5b}
+.question span{color:#1769e0}
+.hint{font-size:13px;color:var(--muted)}
+
+
+/* CUATRO ALTERNATIVAS DENTRO DE LA PREGUNTA */
+.answers{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:12px;
+ margin-top:22px;
+}
+
+.answer{
+ min-height:110px;
+ border:2px solid transparent;
+ border-radius:17px;
+ color:#fff;
+ font-size:52px;
+ font-weight:950;
+ box-shadow:0 5px 12px #183b7025;
+ transition:
+ transform .25s ease,
+ filter .25s ease,
+ background .25s ease,
+ color .25s ease,
+ box-shadow .25s ease;
+}
+
+/* COLORES ALEATORIOS */
+.answer.color-verde{background:#16a765;color:#fff}
+.answer.color-rojo{background:#e53945;color:#fff}
+.answer.color-azul{background:#1769e0;color:#fff}
+.answer.color-amarillo{background:#ffc928;color:#17213b}
+.answer.color-negro{background:#20232a;color:#fff}
+.answer.color-naranja{background:#f58220;color:#fff}
+
+
+/* EFECTO CELESTE CON LETRAS NEGRAS AL PASAR EL CURSOR */
+
+.answer.color-verde:hover:not(:disabled),
+.answer.color-rojo:hover:not(:disabled),
+.answer.color-azul:hover:not(:disabled),
+.answer.color-amarillo:hover:not(:disabled),
+.answer.color-negro:hover:not(:disabled),
+.answer.color-naranja:hover:not(:disabled){
+
+ background:#22c7e8 !important;
+ color:#101b3d !important;
+
+ border-color:#101b3d;
+
+ box-shadow:
+  0 0 12px #22c7e8,
+  0 0 22px #22c7e899;
+
+ transform:scale(1.05);
+}
+
+.answer:disabled{
+ cursor:default;
+ opacity:1;
+}
+
+.answer:hover:not(:disabled){border-color:#1769e0;background:#f2f7ff}
+
+/* PARPADEO Y DESAPARICIÓN DE LA ALTERNATIVA CORRECTA */
+.answer.correct{
+  background:#e3f9ee;
+  border:3px solid #16a765;
+  color:#087b49;
+  animation:parpadeoCorrecto 0.4s ease-in-out forwards;
+}
+
+/* ANIMACIÓN DE PARPADEO Y DESAPARICIÓN */
+@keyframes parpadeoCorrecto{
+
+  0%{
+    opacity:1;
+    transform:scale(1);
+    box-shadow:0 0 18px #16a765;
+  }
+
+  25%{
+    opacity:0;
+    transform:scale(1.05);
+  }
+
+  50%{
+    opacity:1;
+    transform:scale(1);
+    box-shadow:0 0 25px #22c7e8;
+  }
+
+  75%{
+    opacity:0;
+    transform:scale(1.05);
+  }
+
+  100%{
+    opacity:0;
+    transform:scale(0.90);
+    box-shadow:none;
+  }
+
+}
+
+.answer.wrong{background:#fff0f1;border-color:#e84c5b;color:#bd2636}
+.answer:disabled{cursor:default;opacity:1}
+.feedback{min-height:34px;text-align:center;font-size:17px;font-weight:850;margin:13px 0 0}
+.feedback.good{color:#0c985d}.feedback.bad{color:#d43b4b}
+.bottom-row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--muted);font-size:13px}
+.secondary{background:#eef3fb;color:#30466e;border-radius:12px;padding:10px 15px;font-weight:800}
+.result{text-align:center;padding:5px 0 10px}
+.result-emoji{font-size:70px}.result h2{font-size:30px;margin:5px 0}
+.grade{font-size:64px;font-weight:1000;color:#1769e0;line-height:1.1;margin:12px 0}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.result-box{background:#f2f6ff;border-radius:15px;padding:14px 6px}
+.result-box small{display:block;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase}
+.result-box strong{font-size:24px}
+.result-message{color:var(--muted);margin-bottom:22px}
+
+@media(max-width:520px){
+ body{padding:8px}.app{border-radius:20px}header{padding:20px}
+ main{padding:17px}.hud{gap:7px}.stat{padding:9px 3px}.stat strong{font-size:21px}
+
+ .stat small{font-size:9px}
+
+.answers{
+ grid-template-columns:repeat(2,1fr);
+ gap:9px;
+}
+
+.answer{
+ min-height:95px;
+ font-size:44px;
+}
+ .question-card{padding:20px 12px}.bottom-row{gap:8px;flex-wrap:wrap}
+}
+
+/* FOOTER INSTITUCIONAL */
+footer{
+ background:#101b3d;
+ color:#ffffff;
+ text-align:center;
+ padding:16px 12px;
+ font-size:13px;
+ /* font-weight:700; */
+ font-weight: normal;
+ line-height:1.6;
+ letter-spacing:.3px;
+}
+
+/* VENTANA EMERGENTE PARA INGRESAR ESTUDIANTE */
+.name-modal{
+ position:fixed;
+ inset:0;
+ z-index:9999;
+ display:none;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+ background:rgba(5,15,40,.82);
+}
+
+.name-modal.active{
+ display:flex;
+}
+
+
+/* PANTALLA DE BIENVENIDA */
+.welcome-modal{
+ position:fixed;
+ inset:0;
+ z-index:9998;
+ display:none;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+ background:rgba(5,15,40,.94);
+ backdrop-filter:blur(7px);
+}
+
+.welcome-modal.active{
+ display:flex;
+}
+
+.welcome-content{
+ position:relative;
+ width:min(1100px,100%);
+ max-height:95vh;
+ overflow:auto;
+ padding:18px;
+ text-align:center;
+ border:4px solid #22c7e8;
+ border-radius:28px;
+ background:linear-gradient(145deg,#101b3d,#1769e0);
+ box-shadow:
+  0 0 20px #22c7e8,
+  0 0 45px #1769e0;
+ animation:entradaBienvenida 1s ease-out both;
+}
+
+.welcome-image{
+ display:block;
+ width:100%;
+ max-height:70vh;
+ object-fit:contain;
+ margin:auto;
+ border-radius:18px;
+ box-shadow:0 0 20px #ffffff55;
+}
+
+.welcome-title{
+ color:#ffffff;
+ font-size:clamp(22px,4vw,36px);
+ font-weight:950;
+ margin:15px 0;
+ text-shadow:0 3px 8px #00000080;
+}
+
+/* FILA DE BOTONES DE BIENVENIDA */
+.welcome-buttons{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+  margin:20px auto 10px;
+}
+
+/* BOTÓN COMENZAR */
+.welcome-button{
+  background:linear-gradient(110deg,#ffc928,#ff7b00);
+  color:#101b3d;
+  padding:16px 38px;
+  border-radius:18px;
+  font-size:clamp(18px,3vw,25px);
+  font-weight:950;
+  box-shadow:0 0 18px #ffc928aa;
+  animation:latidoBienvenida 1.2s infinite alternate;
+}
+
+/* BOTÓN VER RANKING */
+.welcome-ranking-button{
+  background:linear-gradient(110deg,#22c7e8,#1769e0);
+  color:#ffffff;
+  padding:16px 30px;
+  border-radius:18px;
+  font-size:clamp(18px,3vw,25px);
+  font-weight:950;
+  border:2px solid #ffffff;
+  box-shadow:0 0 18px #22c7e8aa;
+}
+
+.welcome-ranking-button:hover{
+  background:linear-gradient(110deg,#1769e0,#101b3d);
+}
+
+/* VENTANA EMERGENTE PARA SELECCIONAR 3 TABLAS */
+.tables-modal{
+  position:fixed;
+  inset:0;
+  z-index:15000;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  padding:15px;
+  background:rgba(5,15,40,.94);
+  backdrop-filter:blur(7px);
+}
+
+.tables-modal.active{
+  display:flex;
+}
+
+/* CONTENIDO DE LA VENTANA */
+.tables-content{
+  width:min(560px,100%);
+  max-height:94vh;
+  overflow-y:auto;
+  padding:25px 20px;
+  text-align:center;
+  border:4px solid #22c7e8;
+  border-radius:25px;
+  background:linear-gradient(145deg,#ffffff,#eaf3ff);
+  box-shadow:0 0 25px #22c7e8,0 0 45px #1769e0;
+  animation:entradaBienvenida .5s ease-out both;
+}
+
+.tables-content h2{
+  color:#101b3d;
+  font-size:clamp(20px,4vw,27px);
+  font-weight:950;
+  margin:5px 0 8px;
+}
+
+.tables-instruction{
+  color:#687493;
+  font-size:14px;
+  font-weight:750;
+  margin:8px 0 15px;
+}
+
+/* CONTADOR DE TABLAS SELECCIONADAS */
+.tables-counter{
+  color:#1769e0;
+  font-size:17px;
+  font-weight:950;
+  margin:12px 0 18px;
+}
+
+/* MATRIZ DE 12 RECUADROS */
+.tables-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin:15px auto 22px;
+}
+
+/* RECUADROS NUMERADOS */
+.table-choice{
+  min-height:75px;
+  border:3px solid transparent;
+  border-radius:16px;
+  color:#ffffff;
+  font-size:30px;
+  font-weight:950;
+  box-shadow:0 5px 12px #183b7033;
+  transition:transform .2s,box-shadow .2s;
+}
+
+/* 12 COLORES */
+.table-choice:nth-child(1){background:#1769e0}
+.table-choice:nth-child(2){background:#16a765}
+.table-choice:nth-child(3){background:#9255d8}
+.table-choice:nth-child(4){background:#f58220}
+.table-choice:nth-child(5){background:#e53945}
+.table-choice:nth-child(6){background:#101b3d}
+.table-choice:nth-child(7){background:#0097a7}
+.table-choice:nth-child(8){background:#ad1457}
+.table-choice:nth-child(9){background:#6d4c41}
+.table-choice:nth-child(10){background:#546e7a}
+.table-choice:nth-child(11){background:#7b1fa2}
+.table-choice:nth-child(12){background:#558b2f}
+
+/* TABLAS SELECCIONADAS */
+.table-choice.selected{
+  border:4px solid #ffc928;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 18px #ffc928;
+  transform:scale(1.07);
+}
+
+/* BOTÓN CONFIRMAR */
+.tables-confirm{
+  width:100%;
+  background:linear-gradient(110deg,#16a765,#087b49);
+  color:#ffffff;
+  padding:15px;
+  border-radius:14px;
+  font-size:17px;
+  font-weight:950;
+  box-shadow:0 0 15px #16a76566;
+}
+
+/* BOTÓN DESHABILITADO */
+.tables-confirm:disabled{
+  background:#aab5c5;
+  color:#e8edf5;
+  cursor:not-allowed;
+  box-shadow:none;
+  transform:none;
+  filter:none;
+}
+
+/* MENSAJE DE VALIDACIÓN */
+.tables-error{
+  min-height:20px;
+  margin-top:10px;
+  color:#e53945;
+  font-size:13px;
+  font-weight:850;
+}
+
+@media(max-width:520px){
+  .tables-content{
+    padding:18px 12px;
+  }
+
+  .tables-grid{
+    grid-template-columns:repeat(3,1fr);
+    gap:9px;
+  }
+
+  .table-choice{
+    min-height:65px;
+    font-size:27px;
+  }
+}
+
+@keyframes entradaBienvenida{
+ 0%{
+  opacity:0;
+  transform:scale(.65) rotate(-5deg);
+ }
+ 100%{
+  opacity:1;
+  transform:scale(1) rotate(0deg);
+ }
+}
+
+@keyframes latidoBienvenida{
+ from{
+  transform:scale(1);
+  box-shadow:0 0 12px #ffc92888;
+ }
+ to{
+  transform:scale(1.06);
+  box-shadow:0 0 28px #ffc928;
+ }
+}
+
+/* ADAPTACIÓN A CELULARES */
+@media(max-width:520px){
+ .welcome-content{
+  padding:10px;
+  border-radius:18px;
+ }
+
+ .welcome-image{
+  max-height:65vh;
+ }
+
+ .welcome-button{
+  padding:14px 25px;
+ }
+}
+
+.name-modal-content{
+ width:min(450px,100%);
+ background:linear-gradient(145deg,#ffffff,#eaf3ff);
+ border:3px solid #22c7e8;
+ border-radius:25px;
+ padding:30px 22px;
+ text-align:center;
+ box-shadow:0 0 35px #22c7e899;
+ animation:zoomGiratorio .9s ease-out both;
+}
+
+@keyframes zoomGiratorio{
+ 0%{
+  opacity:0;
+  transform:scale(0) rotate(-360deg);
+ }
+ 70%{
+  opacity:1;
+  transform:scale(1.12) rotate(15deg);
+ }
+ 100%{
+  opacity:1;
+  transform:scale(1) rotate(0deg);
+ }
+}
+
+.name-modal-content h2{
+ color:#101b3d;
+ font-size:25px;
+ margin:5px 0 12px;
+}
+
+.name-modal-content p{
+ color:#687493;
+ font-weight:700;
+ margin-bottom:18px;
+}
+
+#studentNameInput{
+ width:100%;
+ padding:16px 12px;
+ border:3px solid #1769e0;
+ border-radius:13px;
+ outline:none;
+ text-align:center;
+ font-size:22px;
+ font-weight:900;
+ color:#101b3d;
+ text-transform:uppercase;
+ letter-spacing:1px;
+ margin-bottom:20px;
+}
+
+#studentNameInput:focus{
+ border-color:#16a765;
+ box-shadow:0 0 15px #16a76566;
+}
+
+.student-final{
+ color:#101b3d;
+ font-size:20px;
+ font-weight:950;
+ text-transform:uppercase;
+ margin:12px 0;
+}
+
+/* FECHA Y HORA EN RESULTADO FINAL */
+.datetime-final{
+ color:#687493;
+ font-size:15px;
+ font-weight:800;
+ margin:5px 0 15px;
+ text-align:center;
+ letter-spacing:.4px;
+}
+
+
+/* EFECTO DE ONDAS SONORAS POR INACTIVIDAD */
+
+.sound-wave-effect{
+  position:absolute;
+  inset:0;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:8;
+}
+
+.sound-wave-effect.active{
+  display:flex;
+}
+
+.sound-wave-effect span{
+   position:absolute;
+   width:90px;
+   height:90px;
+   border:4px solid #000000;
+   border-radius:50%;
+   box-shadow:
+     0 0 12px #000000,
+     0 0 25px #000000,
+     inset 0 0 12px #00000055;
+   opacity:0;
+   animation:ondaSonora 2s ease-out forwards;
+}
+
+.sound-wave-effect span:nth-child(2){
+  animation-delay:.45s;
+}
+
+.sound-wave-effect span:nth-child(3){
+  animation-delay:.9s;
+}
+
+@keyframes ondaSonora{
+
+  0%{
+    transform:scale(.3);
+    opacity:0;
+  }
+
+  15%{
+    opacity:.9;
+  }
+
+  100%{
+    transform:scale(5);
+    opacity:0;
+  }
+
+}
+
+
+/* EFECTO DE BURBUJAS MULTICOLOR */
+.bubble-burst{
+ position:fixed;
+ inset:0;
+ z-index:10000;
+ pointer-events:none;
+ overflow:hidden;
+}
+
+.bubble{
+ position:absolute;
+ left:50%;
+ top:50%;
+ border-radius:50%;
+ border:2px solid rgba(255,255,255,.85);
+ opacity:0;
+ background:radial-gradient(
+  circle at 30% 25%,
+  rgba(255,255,255,.95) 0 8%,
+  var(--bubble-color) 35%,
+  rgba(255,255,255,.20) 72%,
+  var(--bubble-color) 100%
+ );
+ box-shadow:
+  inset -5px -7px 12px rgba(0,0,0,.15),
+  0 0 15px rgba(255,255,255,.55);
+
+ animation:burbujasSalida 0.4s ease-out forwards;
+}
+
+@keyframes burbujasSalida{
+
+ 0%{
+  transform:translate(-50%,-50%) scale(.1);
+  opacity:0;
+ }
+
+ 10%{
+  transform:translate(-50%,-50%) scale(.8);
+  opacity:.95;
+ }
+
+ 100%{
+  transform:
+   translate(
+    calc(-50% + var(--dx)),
+    calc(-50% + var(--dy))
+   )
+   scale(1.15);
+  opacity:0;
+ }
+
+}
+
+/* VENTANA DE ACCESO CON CONTRASEÑA AL RANKING */
+.password-modal{
+  position:fixed;
+  inset:0;
+  z-index:25000;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:rgba(5,15,40,.90);
+  backdrop-filter:blur(7px);
+}
+
+.password-modal.active{
+  display:flex;
+}
+
+.password-content{
+  width:min(390px,100%);
+  padding:30px 22px;
+  text-align:center;
+  border:3px solid #22c7e8;
+  border-radius:23px;
+  background:linear-gradient(145deg,#ffffff,#eaf3ff);
+  box-shadow:0 0 25px #22c7e8aa;
+  animation:entradaBienvenida .4s ease-out both;
+}
+
+.password-content h2{
+  color:#101b3d;
+  font-size:23px;
+  font-weight:950;
+  margin:8px 0 20px;
+}
+
+#rankingPasswordInput{
+  width:100%;
+  padding:14px;
+  border:3px solid #1769e0;
+  border-radius:12px;
+  outline:none;
+  text-align:center;
+  font-size:25px;
+  font-weight:950;
+  letter-spacing:8px;
+  text-transform:uppercase;
+  color:#101b3d;
+}
+
+#rankingPasswordInput:focus{
+  border-color:#16a765;
+  box-shadow:0 0 14px #16a76566;
+}
+
+.password-hint{
+  display:block;
+  margin-top:5px;
+  font-size:8px;
+  color:#687493;
+  font-weight:600;
+  letter-spacing:.5px;
+}
+
+.password-buttons{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-top:22px;
+  flex-wrap:wrap;
+}
+
+.password-cancel{
+  background:#e5eaf3;
+  color:#30466e;
+  padding:13px 20px;
+  border-radius:12px;
+  font-weight:850;
+}
+
+#passwordError{
+  min-height:18px;
+  margin-top:12px;
+  color:#e53945;
+  font-size:12px;
+  font-weight:850;
+}
+
+
+/* VENTANA DEL RANKING */
+.ranking-modal{
+ position:fixed;
+ inset:0;
+ z-index:20000;
+ display:none;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+ background:rgba(5,15,40,.92);
+ backdrop-filter:blur(6px);
+}
+
+.ranking-modal.active{
+ display:flex;
+}
+
+/* VENTANA DEL RANKING CON DESPLAZAMIENTO VERTICAL */
+.ranking-content{
+ width:min(950px,100%);
+
+ height:85vh;
+ max-height:85vh;
+
+ overflow-y:auto;
+ overflow-x:hidden;
+
+ padding:24px;
+
+ text-align:center;
+
+ border:4px solid #22c7e8;
+ border-radius:25px;
+
+ background:linear-gradient(145deg,#ffffff,#eaf3ff);
+
+ box-shadow:
+  0 0 18px #22c7e8,
+  0 0 35px #1769e0;
+
+ animation:entradaBienvenida .5s ease-out both;
+
+ /* DESPLAZAMIENTO SUAVE */
+ scroll-behavior:smooth;
+}
+
+/* BARRA DE DESPLAZAMIENTO VERTICAL DEL RANKING */
+.ranking-content::-webkit-scrollbar{
+ width:12px;
+}
+
+.ranking-content::-webkit-scrollbar-track{
+ background:#dceaff;
+ border-radius:10px;
+}
+
+.ranking-content::-webkit-scrollbar-thumb{
+ background:linear-gradient(
+  180deg,
+  #22c7e8,
+  #1769e0,
+  #101b3d
+ );
+
+ border-radius:10px;
+
+ border:2px solid #dceaff;
+}
+
+.ranking-content::-webkit-scrollbar-thumb:hover{
+ background:linear-gradient(
+  180deg,
+  #16a765,
+  #1769e0
+ );
+}
+
+/* COMPATIBILIDAD CON FIREFOX */
+.ranking-content{
+ scrollbar-width:thin;
+ scrollbar-color:#1769e0 #dceaff;
+}
+
+.ranking-title{
+ color:#101b3d;
+ font-size:clamp(22px,4vw,34px);
+ font-weight:950;
+ margin-bottom:8px;
+}
+
+.ranking-subtitle{
+ color:#687493;
+ font-size:13px;
+ font-weight:800;
+ margin-bottom:20px;
+}
+
+/* TABLA CON MAYOR ALTURA PARA LOS DATOS DEL RANKING */
+.ranking-table-wrap{
+  width:100%;
+
+  max-height:65vh;
+
+  overflow-y:auto;
+  overflow-x:auto;
+
+  margin:15px 0 22px;
+  border-radius:12px;
+
+  position:relative;
+}
+
+/* CONFIGURACIÓN DE TABLA Y ENCABEZADOS FIJOS */
+.ranking-table{
+ width:100%;
+
+ border-collapse:separate;
+ border-spacing:0;
+
+ background:#ffffff;
+ font-size:14px;
+}
+
+/* ENCABEZADOS FIJOS DE LA TABLA */
+.ranking-table th{
+ background:#101b3d;
+ color:#ffffff;
+
+ padding:13px 9px;
+ font-size:12px;
+
+ /* MANTENER ENCABEZADOS VISIBLES */
+ position:sticky;
+ top:0;
+ z-index:10;
+
+ /* EVITAR TRANSPARENCIA */
+ background-clip:padding-box;
+}
+
+.ranking-table td{
+ padding:12px 9px;
+ border-bottom:1px solid #dce5f5;
+ color:#182342;
+ font-weight:750;
+}
+
+.ranking-table tbody tr:nth-child(even){
+ background:#edf5ff;
+}
+
+.ranking-table tbody tr:first-child td{
+ color:#075bbd;
+ font-weight:950;
+ background:#d9f3ff;
+}
+
+/* DESTACAR PUNTAJE */
+.ranking-table td:nth-child(3){
+  color:#087b49;
+  font-size:17px;
+  font-weight:950;
+}
+
+/* DESTACAR NOTA FINAL */
+.ranking-table td:nth-child(4){
+  color:#1769e0;
+  font-size:17px;
+  font-weight:950;
+}
+
+#rankingStatus{
+ color:#687493;
+ font-weight:750;
+ margin:12px 0;
+}
+
+/* FILA DE BOTONES DEL RANKING */
+.ranking-actions{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+
+/* BOTÓN POR ESTUDIANTE */
+.ranking-student-button{
+  background:linear-gradient(110deg,#16a765,#087b49);
+  color:#ffffff;
+  padding:15px 28px;
+  border-radius:15px;
+  font-size:17px;
+  font-weight:850;
+  box-shadow:0 0 15px #16a76566;
+}
+
+/* BOTÓN POR FECHA */
+.ranking-date-button{
+   background:linear-gradient(110deg,#1769e0,#101b3d);
+   color:#ffffff;
+   padding:15px 28px;
+   border-radius:15px;
+   font-size:17px;
+   font-weight:850;
+   box-shadow:0 0 15px #1769e066;
+}
+
+@media(max-width:520px){
+
+/* RANKING ADAPTADO A CELULARES */
+.ranking-content{
+ height:94vh;
+ max-height:94vh;
+
+ overflow-y:auto;
+ overflow-x:hidden;
+
+ padding:13px 8px;
+ border-radius:17px;
+}
+
+  .ranking-table{
+   font-size:11px;
+  }
+
+  .ranking-table th{
+   padding:10px 5px;
+   font-size:10px;
+  }
+
+  .ranking-table td{
+   padding:10px 5px;
+  }
+
+/* MANTENER LOS TRES BOTONES EN UNA SOLA FILA */
+.ranking-actions{
+  display:flex;
+  flex-wrap:nowrap;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+  width:100%;
+}
+
+/* AJUSTAR LOS TRES BOTONES */
+#rankingRestartBtn,
+.ranking-student-button,
+.ranking-date-button{
+  padding:10px 7px;
+  font-size:clamp(9px,2.5vw,12px);
+  border-radius:10px;
+  white-space:nowrap;
+  flex:1 1 0;
+  min-width:0;
+}
+
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand">EDUCA PLAY PRO · JUEGOS EDUCATIVOS</div>
+ <h1>MULTIPLEX elegir-3 TABLAS</h1>
+ <div class="subtitle">¡Domina las tablas de multiplicar jugando!</div>
+</header>
+<main>
+ <section id="startScreen" class="screen active">
+  <div class="intro">
+   <div class="hero-icon">🧠✖️</div>
+   <h2>¡Prepárate para el desafío!</h2>
+
+   <p>Resuelve 33 multiplicaciones de las tablas del 1 al 3, incluyendo multiplicaciones por cero. ¡Tienes 65 segundos para conseguir la mejor nota!</p>
+
+	<div class="table-pills">
+	  <div class="pill">1</div>
+	  <div class="pill">2</div>
+	  <div class="pill">3</div>
+	</div>
+
+   <button class="primary" id="startBtn">🚀 COMENZAR JUEGO</button>
+
+   <div class="note">33 preguntas · 4 alternativas · 65 segundos · Dificultad normal</div>
+
+  </div>
+ </section>
+
+ <section id="gameScreen" class="screen">
+  <div class="hud">
+   <div class="stat"><small>Pregunta</small><strong id="questionCount">1/33</strong></div>
+   <div class="stat timer" id="timerBox"><small>Tiempo</small><strong id="time">65</strong></div>
+   <div class="stat"><small>Puntaje</small><strong id="score">0</strong></div>
+  </div>
+  <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+
+
+<div class="question-card">
+
+<!-- EFECTO DE ONDAS SONORAS -->
+<div class="sound-wave-effect" id="soundWaveEffect">
+  <span></span>
+  <span></span>
+  <span></span>
+</div>
+
+ <div class="q-label">¿CUÁNTO ES?</div>
+
+ <div class="question" id="question">
+  2 <span>×</span> 3 = ?
+ </div>
+
+ <div class="hint">
+  Selecciona la respuesta correcta
+ </div>
+
+ <!-- CUATRO ALTERNATIVAS -->
+ <div class="answers" id="answers">
+  <button class="answer"></button>
+  <button class="answer"></button>
+  <button class="answer"></button>
+  <button class="answer"></button>
+ </div>
+
+</div>
+
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <div class="bottom-row">
+   <span id="accuracy">Aciertos: 0</span>
+   <button class="secondary" id="quitBtn">Terminar juego</button>
+  </div>
+ </section>
+
+ <section id="resultScreen" class="screen">
+  <div class="result">
+   <div class="result-emoji" id="resultEmoji">🏆</div>
+   <h2 id="resultTitle">¡Excelente trabajo!</h2>
+
+   <p id="resultSubtitle">Has completado el desafío.</p>
+
+   <p class="student-final" id="finalStudentName"></p>
+
+   <!-- MOSTRAR LAS 3 TABLAS SELECCIONADAS -->
+   <p class="student-final" id="finalSelectedTables"></p>
+
+   <p class="datetime-final" id="finalDateTime"></p>
+
+   <div class="grade" id="grade">7,0</div>
+
+   <div style="font-weight:850;color:#687493">NOTA FINAL</div>
+   <div class="result-grid">
+    <div class="result-box"><small>Correctas</small><strong id="finalCorrect">0</strong></div>
+    <div class="result-box"><small>Incorrectas</small><strong id="finalWrong">0</strong></div>
+    <div class="result-box"><small>Sin responder</small><strong id="finalSkipped">0</strong></div>
+   </div>
+   <p class="result-message" id="resultMessage"></p>
+   <button class="primary" id="restartBtn">🔄 VOLVER A JUGAR</button>
+  </div>
+ </section>
+
+
+</main>
+
+<footer>
+ Material didáctico del Prof. JOSÉ VEGA HERRERA <br>
+ incluye códigos generados con IA <br>
+ jvhjvh1964@gmail.com <br>
+ Talca - Chile (2026)
+</footer>
+
+</div>
+
+<!-- PANTALLA DE BIENVENIDA MULTIPLEX -->
+<div class="welcome-modal" id="welcomeModal">
+
+ <div class="welcome-content">
+
+<!-- EFECTO DE ONDAS SONORAS EN BIENVENIDA -->
+<div class="sound-wave-effect" id="welcomeWaveEffect">
+  <span></span>
+  <span></span>
+  <span></span>
+</div>
+
+  <img
+   src="./bienvenida-multiplex.png"
+   class="welcome-image"
+   alt="Estudiante practicando las tablas de multiplicar"
+  >
+
+  <div class="welcome-title">
+   ¡BIENVENIDO <br> A MULTIPLEX elegir-3 TABLAS!
+  </div>
+
+<!-- FILA DE BOTONES DE BIENVENIDA -->
+<div class="welcome-buttons">
+
+  <!-- BOTÓN COMENZAR -->
+  <button
+    class="welcome-button"
+    id="welcomeContinueBtn">
+    🚀 ¡COMENZAR!
+  </button>
+
+  <!-- BOTÓN VER RANKING -->
+  <button
+    class="welcome-ranking-button"
+    id="welcomeRankingBtn">
+    🏆 VER RANKING
+  </button>
+
+</div>
+
+ </div>
+
+</div>
+
+<!-- VENTANA EMERGENTE SELECCIÓN DE 3 TABLAS -->
+<div class="tables-modal" id="tablesModal">
+
+  <div class="tables-content">
+
+    <div style="font-size:45px">✖️🔢</div>
+
+    <h2>¡ELIGE TUS TABLAS!</h2>
+
+    <p class="tables-instruction">
+      Selecciona exactamente 3 tablas para comenzar el desafío
+    </p>
+
+    <div class="tables-counter" id="tablesCounter">
+      TABLAS SELECCIONADAS: 0 DE 3
+    </div>
+
+    <!-- MATRIZ DE 12 RECUADROS -->
+    <div class="tables-grid" id="tablesGrid">
+
+      <button class="table-choice" data-table="1">1</button>
+      <button class="table-choice" data-table="2">2</button>
+      <button class="table-choice" data-table="3">3</button>
+      <button class="table-choice" data-table="4">4</button>
+
+      <button class="table-choice" data-table="5">5</button>
+      <button class="table-choice" data-table="6">6</button>
+      <button class="table-choice" data-table="7">7</button>
+      <button class="table-choice" data-table="8">8</button>
+
+      <button class="table-choice" data-table="9">9</button>
+      <button class="table-choice" data-table="10">10</button>
+      <button class="table-choice" data-table="11">11</button>
+      <button class="table-choice" data-table="12">12</button>
+
+    </div>
+
+    <button
+      class="tables-confirm"
+      id="confirmTablesBtn"
+      disabled>
+      ✔ CONFIRMAR 3 TABLAS
+    </button>
+
+    <div class="tables-error" id="tablesError"></div>
+
+  </div>
+
+</div>
+
+<!-- VENTANA EMERGENTE NOMBRE DEL ESTUDIANTE -->
+<div class="name-modal" id="nameModal">
+ <div class="name-modal-content">
+
+  <div style="font-size:55px">🎓</div>
+
+  <h2>MULTIPLEX elegir-3 TABLAS</h2>
+
+  <input
+   type="text"
+   id="studentNameInput"
+   placeholder="ESCRIBA SU NOMBRE"
+   maxlength="50"
+   autocomplete="off"
+  >
+
+  <button class="primary" id="confirmNameBtn">
+   🚀 COMENZAR JUEGO
+  </button>
+
+ </div>
+</div>
+
+<!-- VENTANA DE ACCESO CON CONTRASEÑA AL RANKING -->
+<div class="password-modal" id="passwordModal">
+
+  <div class="password-content">
+
+    <div style="font-size:48px">🔐</div>
+
+    <h2>ACCESO AL RANKING</h2>
+
+    <input
+      type="password"
+      id="rankingPasswordInput"
+      placeholder="••••"
+      maxlength="4"
+      autocomplete="off"
+      aria-label="Contraseña de acceso al ranking"
+    >
+
+    <small class="password-hint">
+      Professor´s name initials
+    </small>
+
+    <div class="password-buttons">
+
+      <button class="primary" id="confirmPasswordBtn">
+        🔓 INGRESAR
+      </button>
+
+      <button class="password-cancel" id="cancelPasswordBtn">
+        CANCELAR
+      </button>
+
+    </div>
+
+    <div id="passwordError"></div>
+
+  </div>
+
+</div>
+
+<!-- VENTANA PERMANENTE DEL RANKING -->
+<div class="ranking-modal" id="rankingModal">
+
+ <div class="ranking-content">
+
+  <div class="ranking-title">
+   🏆 RANKING MULTIPLEX elegir-3 TABLAS
+  </div>
+
+  <p class="ranking-subtitle">
+   CON NOTA FINAL IGUAL O SUPERIOR A 6,5
+  </p>
+
+  <div id="rankingStatus">
+   Consultando ranking...
+  </div>
+
+  <div class="ranking-table-wrap">
+   <table class="ranking-table">
+
+	<thead>
+	  <tr>
+	    <th>FECHA</th>
+	    <th>HORA</th>
+	    <th>PUNTAJE</th>
+	    <th>NOTA FINAL</th>
+	    <th>ESTUDIANTE</th>
+	  </tr>
+	</thead>
+
+    <tbody id="rankingBody">
+    </tbody>
+
+   </table>
+  </div>
+
+<!-- FILA DE LOS TRES BOTONES DEL RANKING -->
+<div class="ranking-actions">
+
+  <!-- BOTÓN VOLVER -->
+  <button class="primary" id="rankingRestartBtn">
+    🔄 VOLVER
+  </button>
+
+  <!-- BOTÓN POR ESTUDIANTE -->
+  <button
+    class="ranking-student-button"
+    id="rankingStudentBtn">
+    👨‍🎓 POR ESTUDIANTE
+  </button>
+
+  <!-- BOTÓN POR FECHA -->
+  <button
+    class="ranking-date-button"
+    id="rankingDateBtn">
+    📅 POR FECHA
+  </button>
+
+</div>
+
+ </div>
+</div>
+
+
+<script>
+
+(() => {
+ "use strict";
+
+ const TOTAL = 33, INITIAL_TIME = 65;
+
+
+// URL DE CONEXIÓN CON GOOGLE SHEETS
+/* const URL_RANKING = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT"; */
+const URL_RANKING = "https://script.google.com/macros/s/AKfycbwl9tXVZVucfQ3CAt2Hb7EuIcrIZ5tYy5V3fu3e622hzeB6yDobZpOoAIe7p0sSvVAe/exec";
+
+ const $ = id => document.getElementById(id);
+ const screens = ["startScreen","gameScreen","resultScreen"];
+ let questions = [], index = 0, score = 0, correct = 0, wrong = 0;
+ let timeLeft = INITIAL_TIME, timerId = null, locked = false, finished = false;
+
+
+// CONTROL DE INACTIVIDAD
+let inactivityTimeout = null;
+let inactivityInterval = null;
+
+// DETENER TODOS LOS TEMPORIZADORES DE INACTIVIDAD
+function detenerControlInactividad(){
+
+  clearTimeout(inactivityTimeout);
+  clearInterval(inactivityInterval);
+
+  inactivityTimeout = null;
+  inactivityInterval = null;
+
+  $("soundWaveEffect").classList.remove("active");
+
+}
+
+// EJECUTAR EL EFECTO DE ONDAS SONORAS
+function ejecutarOndaSonora(){
+
+  if(finished || !$("gameScreen").classList.contains("active")){
+    return;
+  }
+
+  const efecto = $("soundWaveEffect");
+
+  // REINICIAR LA ANIMACIÓN
+  efecto.classList.remove("active");
+
+  void efecto.offsetWidth;
+
+  // ACTIVAR LAS ONDAS
+  efecto.classList.add("active");
+
+  // RETIRAR EL EFECTO DESPUÉS DE 2 SEGUNDOS
+  setTimeout(()=>{
+    efecto.classList.remove("active");
+  },2000);
+
+}
+
+// PROGRAMAR EL EFECTO DESPUÉS DE 5 SEGUNDOS SIN ACTIVIDAD
+function programarOndaInactividad(){
+
+  detenerControlInactividad();
+
+  if(finished || !$("gameScreen").classList.contains("active")){
+    return;
+  }
+
+  // ESPERAR 5 SEGUNDOS DE INACTIVIDAD
+  inactivityTimeout = setTimeout(()=>{
+
+    ejecutarOndaSonora();
+
+    // REPETIR CADA 5 SEGUNDOS
+    inactivityInterval = setInterval(()=>{
+      ejecutarOndaSonora();
+    },5000);
+
+  },5000);
+
+}
+
+// DETECTAR ACTIVIDAD DEL ESTUDIANTE
+function registrarActividad(){
+
+  if(finished || !$("gameScreen").classList.contains("active")){
+    return;
+  }
+
+  programarOndaInactividad();
+
+}
+
+
+// ========================================
+// CONTROL DE INACTIVIDAD EN BIENVENIDA
+// ========================================
+
+let welcomeInactivityTimeout = null;
+let welcomeInactivityInterval = null;
+let welcomeWaveRemovalTimeout = null;
+
+// DETENER CONTROL DE INACTIVIDAD DE BIENVENIDA
+function detenerInactividadBienvenida(){
+
+  clearTimeout(welcomeInactivityTimeout);
+  clearInterval(welcomeInactivityInterval);
+  clearTimeout(welcomeWaveRemovalTimeout);
+
+  welcomeInactivityTimeout = null;
+  welcomeInactivityInterval = null;
+  welcomeWaveRemovalTimeout = null;
+
+  $("welcomeWaveEffect").classList.remove("active");
+
+}
+
+// EJECUTAR ONDAS SONORAS EN BIENVENIDA
+function ejecutarOndaBienvenida(){
+
+  if(
+    !$("welcomeModal").classList.contains("active") ||
+    $("passwordModal").classList.contains("active")
+  ){
+    return;
+  }
+
+  const efecto = $("welcomeWaveEffect");
+
+  // REINICIAR ANIMACIÓN
+  efecto.classList.remove("active");
+
+  void efecto.offsetWidth;
+
+  // ACTIVAR ONDAS
+  efecto.classList.add("active");
+
+  // DESAPARECER DESPUÉS DE 2 SEGUNDOS
+  clearTimeout(welcomeWaveRemovalTimeout);
+
+  welcomeWaveRemovalTimeout = setTimeout(()=>{
+    efecto.classList.remove("active");
+  },2000);
+
+}
+
+// PROGRAMAR ONDAS CADA 5 SEGUNDOS DE INACTIVIDAD
+function programarInactividadBienvenida(){
+
+  detenerInactividadBienvenida();
+
+  if(
+    !$("welcomeModal").classList.contains("active") ||
+    $("passwordModal").classList.contains("active")
+  ){
+    return;
+  }
+
+  // PRIMERA ACTIVACIÓN DESPUÉS DE 5 SEGUNDOS
+  welcomeInactivityTimeout = setTimeout(()=>{
+
+    ejecutarOndaBienvenida();
+
+    // REPETIR CADA 5 SEGUNDOS
+    welcomeInactivityInterval = setInterval(()=>{
+      ejecutarOndaBienvenida();
+    },5000);
+
+  },5000);
+
+}
+
+// DETECTAR ACTIVIDAD EN LA BIENVENIDA
+function registrarActividadBienvenida(){
+
+  if(
+    !$("welcomeModal").classList.contains("active") ||
+    $("passwordModal").classList.contains("active")
+  ){
+    return;
+  }
+
+  programarInactividadBienvenida();
+
+}
+
+
+
+ let studentName = "";
+
+// ALMACENAR LAS 3 TABLAS ELEGIDAS POR EL ESTUDIANTE
+let selectedTables = [];
+
+// CONSERVAR LOS DATOS ORIGINALES DEL RANKING
+let datosRanking = [];
+
+ function showScreen(id){
+  screens.forEach(s => $(s).classList.toggle("active", s === id));
+ }
+
+
+// MOSTRAR PANTALLA DE BIENVENIDA
+function mostrarBienvenida(){
+
+  $("welcomeModal").classList.add("active");
+
+  // ACTIVAR CONTROL DE INACTIVIDAD
+  programarInactividadBienvenida();
+
+}
+
+
+// CERRAR BIENVENIDA Y MOSTRAR SELECCIÓN DE TABLAS
+function continuarBienvenida(){
+
+  // DETENER EFECTO DE ONDAS
+  detenerInactividadBienvenida();
+
+  // CERRAR BIENVENIDA
+  $("welcomeModal").classList.remove("active");
+
+  // MOSTRAR VENTANA DE SELECCIÓN
+  $("tablesModal").classList.add("active");
+
+  // ACTUALIZAR LOS RECUADROS
+  actualizarSeleccionTablas();
+
+}
+
+// ACTUALIZAR VISUALMENTE LAS TABLAS SELECCIONADAS
+function actualizarSeleccionTablas(){
+
+  const botones =
+    document.querySelectorAll(".table-choice");
+
+  botones.forEach(btn=>{
+
+    const numero = Number(btn.dataset.table);
+
+    const seleccionado =
+      selectedTables.includes(numero);
+
+    btn.classList.toggle("selected",seleccionado);
+
+    btn.setAttribute(
+      "aria-pressed",
+      seleccionado ? "true" : "false"
+    );
+
+  });
+
+  // ACTUALIZAR CONTADOR
+  $("tablesCounter").textContent =
+    "TABLAS SELECCIONADAS: "+
+    selectedTables.length+" DE 3";
+
+  // HABILITAR SOLO CUANDO HAYA 3 TABLAS
+  $("confirmTablesBtn").disabled =
+    selectedTables.length !== 3;
+
+  $("tablesError").textContent = "";
+
+}
+
+
+// SELECCIONAR O DESELECCIONAR TABLAS
+function seleccionarTabla(numero){
+
+  const posicion = selectedTables.indexOf(numero);
+
+  // SI YA ESTÁ SELECCIONADA, QUITARLA
+  if(posicion !== -1){
+
+    selectedTables.splice(posicion,1);
+
+  }else{
+
+    // NO PERMITIR MÁS DE 3 TABLAS
+    if(selectedTables.length >= 3){
+
+      $("tablesError").textContent =
+        "⚠️ SOLO PUEDES ELEGIR 3 TABLAS.";
+
+      return;
+    }
+
+    selectedTables.push(numero);
+
+  }
+
+  actualizarSeleccionTablas();
+
+}
+
+
+// CONFIRMAR LAS 3 TABLAS ELEGIDAS
+function confirmarTablas(){
+
+  // VALIDAR QUE SEAN EXACTAMENTE 3
+  if(selectedTables.length !== 3){
+
+    $("tablesError").textContent =
+      "⚠️ DEBES SELECCIONAR EXACTAMENTE 3 TABLAS.";
+
+    return;
+  }
+
+  // ORDENAR LAS TABLAS DE MENOR A MAYOR
+  selectedTables.sort((a,b)=>a-b);
+
+  // CERRAR VENTANA DE SELECCIÓN
+  $("tablesModal").classList.remove("active");
+
+  // CONTINUAR AL INGRESO DEL NOMBRE
+  solicitarNombre();
+
+}
+
+// ABRIR VENTANA DE CONTRASEÑA DEL RANKING
+function verRankingBienvenida(){
+
+// DETENER ONDAS DE BIENVENIDA
+detenerInactividadBienvenida();
+
+  $("rankingPasswordInput").value="";
+  $("passwordError").textContent="";
+
+  $("passwordModal").classList.add("active");
+
+  setTimeout(()=>{
+    $("rankingPasswordInput").focus();
+  },300);
+
+}
+
+
+// VALIDAR CONTRASEÑA DEL PROFESOR
+function validarPasswordRanking(){
+
+  const password =
+    $("rankingPasswordInput").value.trim().toUpperCase();
+
+  if(password==="JFVH"){
+
+    // CERRAR VENTANA DE CONTRASEÑA
+    $("passwordModal").classList.remove("active");
+
+    // OCULTAR BIENVENIDA
+    $("welcomeModal").classList.remove("active");
+
+    // CONSULTAR Y MOSTRAR RANKING
+    consultarRanking();
+
+  }else{
+
+    $("passwordError").textContent=
+      "❌ CONTRASEÑA INCORRECTA";
+
+    $("rankingPasswordInput").value="";
+    $("rankingPasswordInput").focus();
+
+  }
+
+}
+
+// ABRIR VENTANA PARA INGRESAR NOMBRE
+function solicitarNombre(){
+
+ // RECUPERAR EL ÚLTIMO NOMBRE GUARDADO
+ const nombreGuardado =
+  localStorage.getItem("multiplexStudentName") || "";
+
+ // MOSTRAR AUTOMÁTICAMENTE EL NOMBRE
+ $("studentNameInput").value =
+  studentName || nombreGuardado;
+
+ $("nameModal").classList.add("active");
+
+ setTimeout(()=>{
+  $("studentNameInput").focus();
+
+  // UBICAR EL CURSOR AL FINAL DEL NOMBRE
+  $("studentNameInput").setSelectionRange(
+   $("studentNameInput").value.length,
+   $("studentNameInput").value.length
+  );
+
+ },300);
+
+}
+
+// CONFIRMAR NOMBRE DEL ESTUDIANTE
+function confirmarNombre(){
+
+ const nombre=$("studentNameInput").value.trim();
+
+ if(nombre===""){
+  alert("Por favor, ingresa tu nombre y apellido.");
+  $("studentNameInput").focus();
+  return;
+ }
+
+// CONVERTIR AUTOMÁTICAMENTE A MAYÚSCULAS
+studentName=nombre.toLocaleUpperCase("es-CL");
+
+// GUARDAR EL NOMBRE PARA FUTURAS EJECUCIONES
+localStorage.setItem(
+ "multiplexStudentName",
+ studentName
+);
+
+ $("nameModal").classList.remove("active");
+
+ startGame();
+}
+
+ function shuffle(array){
+  for(let i=array.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [array[i],array[j]]=[array[j],array[i]];
+  }
+  return array;
+ }
+
+// GENERAR PREGUNTAS DE LAS 3 TABLAS SELECCIONADAS
+function buildQuestions(){
+
+  const all=[];
+
+  // RECORRER LAS 3 TABLAS ELEGIDAS
+  selectedTables.forEach(table=>{
+
+    // MULTIPLICADORES DESDE 0 HASTA 10
+    for(let n=0;n<=10;n++){
+
+      all.push({
+
+        a:table,
+        b:n,
+        answer:table*n
+
+      });
+
+    }
+
+  });
+
+  // MEZCLAR LAS 33 PREGUNTAS
+  return shuffle(all);
+
+}
+
+function makeOptions(answer){
+
+ const set=new Set([answer]);
+
+ // GENERAR CUATRO RESPUESTAS DIFERENTES
+ while(set.size<4){
+
+  let candidate;
+
+  if(Math.random()<.65){
+
+   candidate=answer +
+    (Math.floor(Math.random()*7)-3);
+
+  }else{
+
+   candidate=Math.floor(Math.random()*31)+1;
+
+  }
+
+  if(candidate>0 && candidate!==answer){
+   set.add(candidate);
+  }
+
+ }
+
+ return shuffle([...set]);
+}
+
+// COLORES ALEATORIOS PARA LAS ALTERNATIVAS
+function asignarColoresAleatorios(){
+
+ const colores=[
+  "color-verde",
+  "color-rojo",
+  "color-azul",
+  "color-amarillo",
+  "color-negro",
+  "color-naranja"
+ ];
+
+ // Mezclar colores aleatoriamente
+ for(let i=colores.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [colores[i],colores[j]]=[colores[j],colores[i]];
+ }
+
+ // Asignar tres colores diferentes
+ return colores.slice(0,4);
+}
+
+
+// GUARDAR RESULTADO Y MOSTRAR RANKING
+async function procesarRanking(notaFinal){
+
+  const cumpleRequisito = notaFinal >= 6.5;
+
+  // SI NO ALCANZA NOTA 6,5, NO MOSTRAR EL RANKING
+  if(!cumpleRequisito){
+
+    $("resultMessage").textContent =
+      "Tu nota es inferior a 6,5. " +
+      "¡Sigue practicando para clasificar al ranking!";
+
+    return;
+  }
+
+  try{
+
+    // REGISTRAR RESULTADO CLASIFICADO
+    const registro = {
+      nota: notaFinal,
+      nombre: studentName,
+      puntaje: timeLeft
+    };
+
+    await fetch(URL_RANKING,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{
+        "Content-Type":"text/plain;charset=UTF-8"
+      },
+      body:JSON.stringify(registro)
+    });
+
+    // DAR TIEMPO A GOOGLE SHEETS PARA GUARDAR
+    await new Promise(resolve=>setTimeout(resolve,1200));
+
+    // CONSULTAR Y MOSTRAR EL RANKING
+    consultarRanking();
+
+  }catch(error){
+
+    $("resultMessage").textContent =
+      "No fue posible guardar tu resultado. " +
+      "Verifica la conexión.";
+
+  }
+
+}
+
+// CONSULTAR RANKING MEDIANTE JSONP
+function consultarRanking(){
+
+ $("rankingStatus").textContent="Actualizando ranking...";
+ $("rankingBody").innerHTML="";
+
+ const callback="mostrarRankingMultiplex";
+
+// FUNCIÓN QUE RECIBE LOS DATOS
+window[callback]=function(datos){
+
+  // CONSERVAR LOS DATOS RECIBIDOS
+  datosRanking=Array.isArray(datos) ? datos : [];
+
+  // MOSTRAR RANKING EN SU ORDEN ORIGINAL
+  mostrarRankingTabla(false);
+
+  $("rankingModal").classList.add("active");
+
+  script.remove();
+  delete window[callback];
+
+};
+
+
+ // SOLICITAR DATOS A GOOGLE SHEETS
+ const script=document.createElement("script");
+
+ script.src=
+  URL_RANKING+
+  "?callback="+callback+
+  "&t="+Date.now();
+
+ script.onerror=function(){
+
+  $("rankingStatus").textContent=
+   "No fue posible cargar el ranking. Verifica la conexión.";
+
+  $("rankingModal").classList.add("active");
+
+  script.remove();
+  delete window[callback];
+
+ };
+
+ document.body.appendChild(script);
+
+}
+
+// MOSTRAR Y ORDENAR EL RANKING
+function mostrarRankingTabla(ordenEstudiante){
+
+// MOSTRAR SOLAMENTE ESTUDIANTES CON NOTA 6,5 O SUPERIOR
+const datos=datosRanking.filter(estudiante=>
+  Number(estudiante.nota)>=6.5
+);
+
+  // ORDENAR ALFABÉTICAMENTE POR ESTUDIANTE
+  if(ordenEstudiante){
+
+    datos.sort((a,b)=>{
+
+      // 1. ESTUDIANTE: A-Z
+      const nombreA=String(a.nombre || "");
+      const nombreB=String(b.nombre || "");
+
+      const comparacionNombre=
+        nombreA.localeCompare(
+          nombreB,
+          "es",
+          {sensitivity:"base"}
+        );
+
+      if(comparacionNombre!==0){
+        return comparacionNombre;
+      }
+
+      // 2. FECHA: MÁS RECIENTE PRIMERO
+      function convertirFecha(fecha){
+
+        const partes=String(fecha || "").split("-");
+
+        if(partes.length!==3)return 0;
+
+        const dia=Number(partes[0]);
+        const mes=Number(partes[1]);
+        const anio=Number(partes[2]);
+
+        return new Date(anio,mes-1,dia).getTime() || 0;
+      }
+
+      const fechaA=convertirFecha(a.fecha);
+      const fechaB=convertirFecha(b.fecha);
+
+      if(fechaA!==fechaB){
+        return fechaB-fechaA;
+      }
+
+      // 3. HORA: MÁS RECIENTE PRIMERO
+      const comparacionHora=
+        String(b.hora || "").localeCompare(
+          String(a.hora || "")
+        );
+
+      if(comparacionHora!==0){
+        return comparacionHora;
+      }
+
+      // 4. PUNTAJE: MAYOR A MENOR
+      const comparacionPuntaje=
+        Number(b.puntaje || 0)-Number(a.puntaje || 0);
+
+      if(comparacionPuntaje!==0){
+        return comparacionPuntaje;
+      }
+
+      // 5. NOTA FINAL: MAYOR A MENOR
+      return Number(b.nota || 0)-Number(a.nota || 0);
+
+    });
+
+  }
+
+  // LIMPIAR TABLA ANTERIOR
+  $("rankingBody").innerHTML="";
+
+  // VERIFICAR SI EXISTEN ESTUDIANTES
+  if(datos.length===0){
+
+    $("rankingStatus").textContent=
+      "Todavía no hay estudiantes clasificados.";
+
+    return;
+  }
+
+  // MOSTRAR CANTIDAD Y TIPO DE ORDENAMIENTO
+  $("rankingStatus").textContent=
+    ordenEstudiante
+    ? "Clasificados: "+datos.length+
+      " · POR ESTUDIANTE"
+    : "Clasificados: "+datos.length+
+      " · POR FECHA";
+
+  // CONSTRUIR LAS FILAS DE LA TABLA
+  datos.forEach((estudiante)=>{
+
+    const notaMostrar=Number(estudiante.nota);
+
+    const notaTexto=Number.isFinite(notaMostrar)
+      ? notaMostrar.toFixed(1).replace(".",",")
+      : "SIN NOTA";
+
+    const fila=document.createElement("tr");
+
+    const valores=[
+      estudiante.fecha,
+      estudiante.hora,
+      estudiante.puntaje,
+      notaTexto,
+      estudiante.nombre
+    ];
+
+    valores.forEach(valor=>{
+
+      const celda=document.createElement("td");
+
+      celda.textContent=valor;
+
+      fila.appendChild(celda);
+
+    });
+
+    $("rankingBody").appendChild(fila);
+
+  });
+
+}
+
+// EFECTO DE BARRIDO EN PREGUNTA Y ALTERNATIVAS
+function ejecutarBarrido(){
+
+ const zona=$("gameScreen").querySelector(".question-card");
+
+ // REINICIAR LA ANIMACIÓN
+ zona.classList.remove("barrido");
+
+ // FORZAR REINICIO VISUAL
+ void zona.offsetWidth;
+
+ // ACTIVAR EL BARRIDO
+ zona.classList.add("barrido");
+
+ // RETIRAR EL EFECTO DESPUÉS DE 0.8 SEGUNDOS
+ setTimeout(()=>{
+  zona.classList.remove("barrido");
+ },800);
+
+}
+
+// EFECTO DE BURBUJAS DESDE EL CENTRO HACIA LOS BORDES
+function lanzarBurbujas(){
+
+ const contenedor=document.createElement("div");
+ contenedor.className="bubble-burst";
+
+ document.body.appendChild(contenedor);
+
+ // COLORES DE LAS BURBUJAS
+ const colores=[
+  "#ff1744", // ROJO
+  "#1769e0", // AZUL
+  "#ffdf00", // AMARILLO
+  "#16c765", // VERDE
+  "#22c7e8"  // CELESTE
+ ];
+
+ // CANTIDAD DE BURBUJAS
+ const cantidad=30;
+
+ // DISTANCIA PARA ALCANZAR LOS BORDES
+ const distanciaMaxima=
+  Math.hypot(window.innerWidth,window.innerHeight)*0.55;
+
+ for(let i=0;i<cantidad;i++){
+
+  const burbuja=document.createElement("span");
+  burbuja.className="bubble";
+
+  // DISTRIBUCIÓN RADIAL EN 360 GRADOS
+  const angulo=(i/cantidad)*Math.PI*2;
+
+  // DISTANCIA ALEATORIA HACIA LOS BORDES
+  const distancia=distanciaMaxima*(0.82+Math.random()*0.18);
+
+  const dx=Math.cos(angulo)*distancia;
+  const dy=Math.sin(angulo)*distancia;
+
+  // TAMAÑOS GRANDES Y EXTRA GRANDES
+  const tamano=Math.random()<0.5
+   ? 55+Math.random()*35
+   : 90+Math.random()*40;
+
+  // ASIGNAR POSICIÓN Y TAMAÑO
+  burbuja.style.setProperty("--dx",dx+"px");
+  burbuja.style.setProperty("--dy",dy+"px");
+
+  burbuja.style.width=tamano+"px";
+  burbuja.style.height=tamano+"px";
+
+  // ASIGNAR COLOR ALEATORIO
+  burbuja.style.setProperty(
+   "--bubble-color",
+   colores[Math.floor(Math.random()*colores.length)]
+  );
+
+  contenedor.appendChild(burbuja);
+
+ }
+
+ // ELIMINAR EL EFECTO DESPUÉS DE 0.4 SEGUNDOS
+setTimeout(()=>{
+  contenedor.remove();
+},450);
+
+}
+
+ function startGame(){
+  clearInterval(timerId);
+  questions=buildQuestions();index=0;score=0;correct=0;wrong=0;
+  timeLeft=INITIAL_TIME;locked=false;finished=false;
+  $("score").textContent=score;$("time").textContent=timeLeft;
+  $("timerBox").classList.remove("warning");
+  $("feedback").textContent="";$("feedback").className="feedback";
+
+showScreen("gameScreen");
+renderQuestion();
+
+// ACTIVAR CONTROL DE INACTIVIDAD
+programarOndaInactividad();
+
+  timerId=setInterval(()=>{
+   timeLeft--;
+   $("time").textContent=timeLeft;
+   if(timeLeft<=10) $("timerBox").classList.add("warning");
+   if(timeLeft<=0) finishGame("time");
+  },1000);
+ }
+ function renderQuestion(){
+  if(index>=TOTAL){finishGame("complete");return;}
+  locked=false;
+  const q=questions[index];
+  $("questionCount").textContent=(index+1)+"/"+TOTAL;
+  $("progress").style.width=(index/TOTAL*100)+"%";
+  $("question").innerHTML=q.a+' <span>×</span> '+q.b+' = ?';
+  $("feedback").textContent="";$("feedback").className="feedback";
+  $("accuracy").textContent="Aciertos: "+correct;
+
+  const options=makeOptions(q.answer);
+
+// Obtener tres colores aleatorios diferentes
+const colores=asignarColoresAleatorios();
+
+[...$("answers").children].forEach((btn,i)=>{
+
+ btn.textContent=options[i];
+
+ // Reiniciar clases y asignar nuevo color
+ btn.className="answer "+colores[i];
+
+ btn.disabled=false;
+
+ btn.onclick=()=>chooseAnswer(btn,options[i],q.answer);
+
+});
+
+ }
+
+ function chooseAnswer(button,value,answer){
+
+	if(locked||finished)return;
+
+	locked=true;
+
+	// ACTIVAR BARRIDO AL RESPONDER
+	ejecutarBarrido();
+
+	const buttons=[...$("answers").children];
+	  buttons.forEach(btn=>{btn.disabled=true;if(Number(btn.textContent)===answer)btn.classList.add("correct");});
+
+if(value===answer){
+
+ correct++;
+ score+=10;
+
+   // LANZAR BURBUJAS MULTICOLOR
+   lanzarBurbujas();
+
+   $("feedback").textContent=[
+    "¡Muy bien! ⭐",
+    "¡Correcto! 🎉",
+    "¡Excelente! 🚀"
+   ][Math.floor(Math.random()*3)];
+
+   $("feedback").className="feedback good";
+
+  }else{
+   wrong++;button.classList.add("wrong");
+   $("feedback").textContent="¡Casi! La respuesta correcta es "+answer;
+   $("feedback").className="feedback bad";
+  }
+  $("score").textContent=score;
+  $("accuracy").textContent="Aciertos: "+correct;
+  $("progress").style.width=((index+1)/TOTAL*100)+"%";
+  setTimeout(()=>{
+   if(finished)return;
+   index++;
+   if(index>=TOTAL)finishGame("complete");else renderQuestion();
+  },850);
+ }
+
+ function finishGame(reason){
+  if(finished)return;
+
+finished=true;
+clearInterval(timerId);
+
+// DETENER CONTROL DE INACTIVIDAD
+detenerControlInactividad();
+
+  const skipped=TOTAL-correct-wrong;
+  const grade=1+(correct/TOTAL)*6;
+  const rounded=Math.round(grade*10)/10;
+  $("grade").textContent=rounded.toFixed(1).replace(".",",");
+
+
+// MOSTRAR NOMBRE DEL ESTUDIANTE
+$("finalStudentName").textContent=
+ "ESTUDIANTE: "+studentName;
+
+// MOSTRAR LAS 3 TABLAS SELECCIONADAS
+$("finalSelectedTables").textContent=
+ "📚 TABLAS PRACTICADAS: "+
+ selectedTables.join(" - ");
+
+// CAPTURAR FECHA Y HORA DE FINALIZACIÓN
+const fechaHora=new Date();
+
+// FORMATO DE FECHA CHILENA
+const fecha=fechaHora.toLocaleDateString("es-CL");
+
+// FORMATO DE HORA 24 HORAS
+const hora=fechaHora.toLocaleTimeString("es-CL",{
+ hour:"2-digit",
+ minute:"2-digit",
+ second:"2-digit",
+ hour12:false
+});
+
+// MOSTRAR FECHA Y HORA EN RESULTADOS
+$("finalDateTime").textContent=
+ "📅 "+fecha+"  |  🕒 "+hora;
+
+  $("finalCorrect").textContent=correct;
+  $("finalWrong").textContent=wrong;
+  $("finalSkipped").textContent=skipped;
+  $("resultEmoji").textContent=correct>=27?"🏆":correct>=21?"🌟":correct>=15?"💪":"📚";
+  $("resultTitle").textContent=correct>=27?"¡Desempeño extraordinario!":correct>=21?"¡Muy buen trabajo!":correct>=15?"¡Buen esfuerzo!":"¡Sigue practicando!";
+
+$("resultSubtitle").textContent=
+ reason==="time"
+ ? "¡Se acabó el tiempo!"
+ : "Has completado las "+TOTAL+" preguntas.";
+
+
+$("resultMessage").textContent=
+ "Lograste "+correct+
+ " respuestas correctas de "+TOTAL+". "+
+ (correct===TOTAL
+  ?"¡Perfecto, todas correctas!"
+  :"Practica nuevamente para mejorar tu resultado."
+ );
+
+// PRIMERO MOSTRAR LA NOTA FINAL
+showScreen("resultScreen");
+
+// DESPUÉS GUARDAR Y MOSTRAR EL RANKING
+setTimeout(()=>{
+ procesarRanking(rounded);
+},1000);
+
+ }
+
+// DETECTAR ACTIVIDAD DEL ESTUDIANTE
+document.addEventListener("pointerdown", registrarActividad);
+document.addEventListener("pointermove", registrarActividad);
+document.addEventListener("keydown", registrarActividad);
+document.addEventListener("touchstart", registrarActividad);
+
+// DETECTAR ACTIVIDAD EN PANTALLA DE BIENVENIDA
+document.addEventListener("pointerdown", registrarActividadBienvenida);
+document.addEventListener("pointermove", registrarActividadBienvenida);
+document.addEventListener("keydown", registrarActividadBienvenida);
+document.addEventListener("touchstart", registrarActividadBienvenida);
+
+
+// MOSTRAR BIENVENIDA AL INICIAR
+$("startBtn").addEventListener(
+ "click",
+ mostrarBienvenida
+);
+
+// MOSTRAR BIENVENIDA AL VOLVER A JUGAR
+$("restartBtn").addEventListener(
+ "click",
+ mostrarBienvenida
+);
+
+// CONTINUAR HACIA EL INGRESO DEL NOMBRE
+$("welcomeContinueBtn").addEventListener(
+ "click",
+ continuarBienvenida
+);
+
+// ACTIVAR SELECCIÓN DE LOS 12 RECUADROS
+document.querySelectorAll(".table-choice").forEach(btn=>{
+
+  btn.addEventListener("click",()=>{
+
+    const numero = Number(btn.dataset.table);
+
+    seleccionarTabla(numero);
+
+  });
+
+});
+
+
+// CONFIRMAR LAS 3 TABLAS ELEGIDAS
+$("confirmTablesBtn").addEventListener(
+  "click",
+  confirmarTablas
+);
+
+// VER RANKING DESDE LA VENTANA DE BIENVENIDA
+$("welcomeRankingBtn").addEventListener(
+  "click",
+  verRankingBienvenida
+);
+
+// CONFIRMAR CONTRASEÑA DEL RANKING
+$("confirmPasswordBtn").addEventListener(
+  "click",
+  validarPasswordRanking
+);
+
+
+// PERMITIR VALIDAR CON ENTER
+$("rankingPasswordInput").addEventListener(
+  "keydown",
+  e=>{
+    if(e.key==="Enter"){
+      validarPasswordRanking();
+    }
+  }
+);
+
+
+// CANCELAR ACCESO AL RANKING
+$("cancelPasswordBtn").addEventListener(
+  "click",
+  ()=>{
+    $("passwordModal").classList.remove("active");
+    $("welcomeModal").classList.add("active");
+
+// REACTIVAR CONTROL DE INACTIVIDAD
+programarInactividadBienvenida();
+
+  }
+);
+
+
+// MOSTRAR BIENVENIDA AUTOMÁTICAMENTE AL ABRIR
+mostrarBienvenida();
+
+// CONFIRMAR NOMBRE Y COMENZAR
+$("confirmNameBtn").addEventListener("click",confirmarNombre);
+
+// PERMITIR CONFIRMAR CON LA TECLA ENTER
+$("studentNameInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){
+  confirmarNombre();
+ }
+});
+
+
+// ORDENAR RANKING ALFABÉTICAMENTE POR ESTUDIANTE
+$("rankingStudentBtn").addEventListener("click",()=>{
+
+  mostrarRankingTabla(true);
+
+});
+
+// ORDENAR RANKING POR FECHA DESCENDENTE
+$("rankingDateBtn").addEventListener("click",()=>{
+
+  mostrarRankingTabla(false);
+
+});
+
+// VOLVER A JUGAR DESDE EL RANKING
+$("rankingRestartBtn").addEventListener("click",()=>{
+
+ $("rankingModal").classList.remove("active");
+
+ mostrarBienvenida();
+
+});
+
+
+// TERMINAR JUEGO
+$("quitBtn").addEventListener("click",()=>finishGame("quit"));
+
+})();
+
+</script>
+</body>
+</html>
